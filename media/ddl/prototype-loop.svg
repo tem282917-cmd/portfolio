@@ -1,0 +1,11 @@
+<svg width="2100" height="570" style="background:white" viewBox="0 0 700 190" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="a1" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 Z" fill="#856328"/></marker></defs>
+<g font-family="Microsoft YaHei" font-size="13" text-anchor="middle">
+<g fill="#fff" stroke="#b89251" stroke-width="2">
+<rect x="6" y="34" width="120" height="58" rx="8"/><rect x="146" y="34" width="120" height="58" rx="8"/><rect x="286" y="34" width="120" height="58" rx="8"/><rect x="426" y="34" width="120" height="58" rx="8"/><rect x="566" y="34" width="120" height="58" rx="8"/></g>
+<g fill="#223445" font-weight="bold"><text x="66" y="60">击杀得经验</text><text x="206" y="60">升级获机会</text><text x="346" y="60">三选一 / 升星</text><text x="486" y="60">迎击下一波</text><text x="626" y="60">守住底线</text></g>
+<g fill="#6b7480" font-size="11"><text x="66" y="79">1 敌 = 1 经验</text><text x="206" y="79">招募 +1 / 移动 +1</text><text x="346" y="79">部署或合成</text><text x="486" y="79">连续接波</text><text x="626" y="79">生命归零即败</text></g>
+<g stroke="#856328" stroke-width="2" marker-end="url(#a1)"><path d="M128,63 H143"/><path d="M268,63 H283"/><path d="M408,63 H423"/><path d="M548,63 H563"/></g>
+<path d="M626,96 V132 H66 V96" fill="none" stroke="#856328" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a1)"/>
+<text x="346" y="157" fill="#856328" font-size="12">每波重复 · 升级与落子不插入波间暂停</text>
+</g></svg>

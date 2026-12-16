@@ -793,3 +793,14 @@ figure figcaption { margin-top: .5rem; color: var(--accent); font-size: 15px; }
   .index-heading { gap: 10px 16px; padding-bottom: 14px; }
   .index-group > :is([data-list], [data-demo-list]) { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* The public project index keeps four equally weighted entries on one row or two. */
+@media (min-width: 1150px) {
+  .index-group > [data-list].four-items { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@media (min-width: 621px) and (max-width: 1149px) {
+  .index-group > [data-list].four-items { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+.index-group > .four-items .index-row { grid-template-rows:auto 1fr auto; }
+.index-group > .four-items .index-row.no-thumb { grid-template-rows:auto 1fr; }
+.additional-shots { margin-top:var(--rowgap); }

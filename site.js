@@ -131,13 +131,13 @@
     find("[data-fit]").setAttribute("aria-pressed", String(!real));
     canvas.scrollTo(0, 0);
   }
-  function openImage(file, alt) {
-    find("#image-title").textContent = alt;
+  function openImage(file, alt, options = {}) {
+    find("#image-title").textContent = options.title || alt;
     full.alt = alt;
     find("[data-error]").hidden = true;
     full.src = file;
     viewer.showModal();
-    setScale(false);
+    setScale(Boolean(options.real));
     viewer.querySelector("[data-close]").focus();
   }
   function picture(file, caption, alt) {
@@ -207,6 +207,7 @@
   function renderGroup(section, entries, list, label) {
     if (!entries.length) return;
     section.hidden = false;
+    if (entries.length === 4) list.classList.add("four-items");
     const shortcut = el("a");
     shortcut.href = "#" + section.id;
     shortcut.append(el("strong", "", String(entries.length)), label);
@@ -354,7 +355,43 @@
   }, {passive: false});
   poster.addEventListener("touchcancel", () => { startTouch = null; schedule(); });
 
+  function resourceLinks(p) {
+    const resources = el("nav", "case-resources");
+    resources.setAttribute("aria-label", "项目资料");
+    const documentHref = externalUrl(p.document) || mediaPath(p.document);
+    for (const [label, url] of [[p.documentLabel || "项目文档", documentHref], ["作品链接", externalUrl(p.link)]]) {
+      if (!url) continue;
+      const link = el("a", "", label + " ↗");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      resources.append(link);
+    }
+    return resources;
+  }
+
   function renderCase(p) {
+    if (p.entry && typeof window.showProject === "function") {
+      window.showProject(p,detail,openImage);
+      // The editor can supply extra notes, galleries and shared files independently
+      // of the curated article. Existing index images are already represented.
+      if (str(p.pageText)) {
+        const note = el("p", "case-authored", p.pageText);
+        detail.querySelector(".entry-prose > p:nth-of-type(2)").after(note);
+      }
+      const section = detail.querySelector(".showcase .shell");
+      const supplemental = el("div","case-gallery additional-shots");
+      for (const item of p.gallery || []) {
+        const file = mediaPath(item.file);
+        if (file && !p.entry.indexImages.includes(file.replace(/^media\//,""))) {
+          supplemental.append(picture(file,item.caption,item.caption||p.title));
+        }
+      }
+      if (supplemental.childElementCount) section.append(supplemental);
+      const resources = resourceLinks(p);
+      if (resources.childElementCount) section.append(resources);
+      return;
+    }
     const back = el("a", "case-back", "← 返回作品索引");
     back.href = isDemo(p) ? "#pw-demos" : "#pw-works";
     const article = el("article", "case-page shell");
@@ -416,24 +453,15 @@
     }
     if (spread.childElementCount) article.append(spread);
 
-    const resources = el("nav", "case-resources");
-    resources.setAttribute("aria-label", "项目资料");
-    const documentHref = externalUrl(p.document) || mediaPath(p.document);
-    for (const [label, url] of [[p.documentLabel || "项目文档", documentHref], ["作品链接", externalUrl(p.link)]]) {
-      if (!url) continue;
-      const link = el("a", "", label + " ↗");
-      link.href = url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      resources.append(link);
-    }
+    const resources = resourceLinks(p);
     if (resources.childElementCount) article.append(resources);
-    if (projects.length > 1) {
+    const peers = indexOrder.filter(a => isDemo(a) === isDemo(p));
+    if (peers.length > 1) {
       const adjacent = el("nav", "case-adjacent");
       adjacent.setAttribute("aria-label", "相邻作品");
-      const index = indexOrder.indexOf(p);
+      const index = peers.indexOf(p);
       for (const [step, label] of [[-1, "← 上一件作品"], [1, "下一件作品 →"]]) {
-        const other = indexOrder[(index + step + indexOrder.length) % indexOrder.length];
+        const other = peers[(index + step + peers.length) % peers.length];
         const link = el("a", "case-adjacent-link");
         link.href = caseHref(other);
         link.append(el("span", "", label), el("strong", "", other.title));
@@ -566,7 +594,8 @@
     if (viewer.open) viewer.close();
     closeMenu();
     const wasCase = !detail.hidden;
-    homeHeader.hidden = Boolean(p);
+    detail.querySelectorAll("video").forEach(video => video.pause());
+    homeHeader.hidden = Boolean(p && !p.entry);
     home.hidden = Boolean(p);
     detail.hidden = !p;
     schedule();
