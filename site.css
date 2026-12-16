@@ -805,7 +805,30 @@ figure figcaption { margin-top: .5rem; color: var(--accent); font-size: 15px; }
 .index-group > .four-items .index-row.no-thumb { grid-template-rows:auto 1fr; }
 .additional-shots { margin-top:var(--rowgap); }
 
-@media(min-width:621px){
-  .index-group > [data-demo-list]:has(> .demo-row:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+/* Horizontal Demo entries keep the primary project images larger at every width. */
+.index-group > [data-demo-list] {
+  grid-template-columns: repeat(2, minmax(0,1fr));
 }
-.demo-row .thumb img{object-fit:cover}
+.demo-row:not(.no-thumb) {
+  grid-template-columns: clamp(106px, 12.2vw, 182px) minmax(0,1fr) auto;
+  grid-template-areas: "image info jump" "image keywords keywords";
+  align-content: center;
+  column-gap: clamp(12px, 1.4vw, 24px);
+}
+.demo-row .thumb { margin: 0; align-self: center; }
+.demo-row .thumb img { object-fit: cover; }
+.demo-row .row-title { font-size: clamp(17px, 1.32vw, 23px); }
+.demo-row .row-kind { font-size: clamp(13px, 1.05vw, 17px); }
+@media (max-width: 840px) {
+  .index-group > [data-demo-list] { grid-template-columns: minmax(0,1fr); gap: 17px; }
+  .demo-row:not(.no-thumb) {
+    grid-template-columns: clamp(80px, 27vw, 140px) minmax(0,1fr) auto;
+    column-gap: 12px;
+  }
+  .demo-row .row-period { margin-top: 2px; }
+}
+@media (max-width: 380px) {
+  .demo-row:not(.no-thumb) { column-gap: 8px; padding-inline: 8px; }
+  .demo-row .row-kind { font-size: 12px; }
+  .demo-row .row-period { font-size: 11px; }
+}

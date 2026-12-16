@@ -35,12 +35,12 @@
  const cap='<div class="stage device entry-machine"><div class="device-top" aria-hidden="true"></div><div class="device-window"><div class="reel-frame">'+demo+'</div></div><div class="device-foot">'+bar+'</div></div>';
  const metrics=e.numbers.map(([k,v])=>'<div><dt>'+escape(k)+'</dt><dd>'+escape(v)+'</dd></div>').join('');
  const card='<aside class="outcome"><h2>'+(prototype?'当前进展':'项目成果')+'</h2><p>'+escape(e.result)+'</p><dl>'+metrics+'</dl></aside>';
- const narrative='<section class="focus-story"><h2>'+escape(story.title)+'</h2><p>'+escape(story.intro)+'</p>'+story.parts.map(([h,...paragraphs])=>'<h3>'+escape(h)+'</h3>'+paragraphs.map(t=>'<p>'+escape(t)+'</p>').join('')).join('')+'</section>';
+ const narrative='<section class="focus-story"><h2>'+escape(story.title)+'</h2>'+(story.intro?'<p>'+escape(story.intro)+'</p>':'')+story.parts.map(([h,...paragraphs])=>'<h3>'+escape(h)+'</h3>'+paragraphs.map(t=>'<p>'+escape(t)+'</p>').join('')).join('')+'</section>';
  const summary='<section class="dossier shell" aria-label="项目与分工">'+card+'<div class="entry-prose"><h2>'+(prototype?'原型概况':'项目概况')+'</h2><p>'+escape(e.intro)+'</p><p>'+escape(e.end)+'</p><h2>个人职责</h2><ul>'+e.tasks.map(x=>'<li>'+escape(x)+'</li>').join('')+'</ul>'+narrative+'</div></section>';
  function interactiveExcerpt(label) {
    const buttons=e.excerpt.options.map(([choice],idx)=>'<button type="button" data-path="'+idx+'" aria-pressed="false">'+escape(choice)+'</button>').join('');
    return '<figure class="example excerpt"><div class="example-frame"><img src="'+asset(story.frame)+'" loading="lazy" alt="'+escape(story.frameAlt)+'">'+
-     '<div class="story-choice"><div class="excerpt-copy" aria-live="polite" aria-atomic="true"><strong>办公室 · 选择行动</strong><p>'+escape(e.excerpt.question)+'</p></div>'+
+     '<div class="story-choice"><div class="excerpt-copy" aria-live="polite" aria-atomic="true"><strong>'+escape(e.excerpt.heading)+'</strong><p>'+escape(e.excerpt.question)+'</p></div>'+
      '<div class="choice-keys" role="group" aria-label="切换剧情选择">'+buttons+'</div></div></div>'+
      '<figcaption><span>'+label+'</span><button type="button" class="reset-choice" disabled>重新选择 ↺</button></figcaption></figure>';
  }
@@ -79,7 +79,7 @@
    const choose=index=>{
      const result=e.excerpt.options[index];
      pickers.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
-     area.querySelector('strong').textContent=result?'回到办公室 · '+result[1]:'办公室 · 选择行动';
+     area.querySelector('strong').textContent=result?'回到办公室 · '+result[1]:e.excerpt.heading;
      area.querySelector('p').textContent=result?result[2]:e.excerpt.question;
      reset.disabled=!result;
    };
