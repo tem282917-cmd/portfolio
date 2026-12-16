@@ -4,15 +4,6 @@
  const filename=(e,file)=>'media/'+e.folder+'/'+file;
  const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
  const num=n=>String(n).padStart(2,'0');
- const alpha={
- R:'11110 10001 10001 11110 10100 10010 10001',e:'00000 00000 01110 10001 11111 10000 01111',s:'00000 00000 01111 10000 01110 00001 11110',t:'00100 00100 11111 00100 00100 00100 00011',a:'00000 00000 01110 00001 01111 10001 01111',r:'00000 00000 10111 11000 10000 10000 10000',J:'00111 00010 00010 00010 00010 10010 01100',o:'00000 00000 01110 10001 10001 10001 01110',u:'00000 00000 10001 10001 10001 10001 01111',n:'00000 00000 11110 10001 10001 10001 10001',y:'00000 00000 10001 10001 01111 00001 11110',
- S:'01111 10000 10000 01110 00001 00001 11110',h:'10000 10000 11110 10001 10001 10001 10001',d:'00001 00001 01111 10001 10001 10001 01111',w:'00000 00000 10001 10001 10101 10101 01010',C:'01111 10000 10000 10000 10000 10000 01111',l:'11000 01000 01000 01000 01000 01000 00110'
- };
- function pixels(word){
-  let path='',x=0;
-  for(const c of word){if(!alpha[c]){x+=3;continue}alpha[c].split(' ').forEach((row,y)=>Array.from(row).forEach((on,i)=>{if(+on)path+='M'+(x+i)+' '+y+'h1v1h-1Z'}));x+=6}
-  return '<svg viewBox="0 0 '+(x-1)+' 7" class="cartridge-word" aria-hidden="true" shape-rendering="crispEdges"><path d="'+path+'" fill="currentColor"/></svg><span class="sr-only">'+word+'</span>'
- }
  const direct=new URLSearchParams(location.search).get('case');
  if(direct && !location.hash && projects.some(p=>p.id===direct))history.replaceState(null,'','#pw-case-'+direct);
  window.showProject=(p,detail,openImage)=>{
@@ -20,9 +11,9 @@
  const prototype=p.kind==='demo';
  const groupLabel=prototype?'Demo':'项目';
  const e=p.entry,i=entries.indexOf(p),asset=f=>filename(e,f), ext=(label,url)=>'<a target="_blank" rel="noopener noreferrer" href="'+escape(url)+'">'+escape(label)+' ↗</a>';
- const pic=(f,c,cls='')=>'<button type="button" class="document-image '+cls+'" data-large="'+asset(f)+'" aria-label="查看原图，'+escape(c)+'"><img loading="lazy" src="'+asset(f)+'" alt="'+escape(c)+'"></button>';
+ const pic=(f,c,cls='')=>'<button type="button" class="document-image '+cls+'" data-large="'+asset(f)+'" aria-label="查看原图，'+escape(c)+'"><img loading="'+(cls==='cover-still'?'eager':'lazy')+'" src="'+asset(f)+'" alt="'+escape(c)+'"></button>';
 
- const wrapTitle='<h1 tabindex="-1" data-detail-title>'+escape(e.cn)+(e.en?pixels(e.en):'')+'</h1>';
+ const wrapTitle='<h1 tabindex="-1" data-detail-title>'+escape(e.cn)+(e.en?'<span class="cartridge-word" lang="en">'+escape(e.en)+'</span>':'')+'</h1>';
  const statement='<span>'+escape(e.hook).replace('，','，</span><span>')+'</span>';
  const back='<div class="entry-context"><a href="'+(p.kind==='demo'?'#pw-demos':'#pw-works')+'">← 返回作品索引</a><span>'+groupLabel+' '+num(i+1)+' / '+num(entries.length)+'</span></div>';
  const meta='<dl class="entry-meta"><div><dt>职责</dt><dd>'+escape(e.role)+'</dd></div><div><dt>时间</dt><dd>'+escape(e.period)+'</dd></div><div><dt>引擎</dt><dd>'+escape(e.engine)+'</dd></div></dl>';
@@ -32,7 +23,7 @@
  const story=e.focus;
  const demo=pic(story.hero[0],story.hero[2],'cover-still');
  const bar='<span class="reel-caption">'+escape(story.hero[1])+'</span><button type="button" class="original-photo" data-large="'+asset(story.hero[0])+'" aria-label="查看大图，'+escape(story.hero[2])+'">查看大图 ↗</button>';
- const cap='<div class="stage device entry-machine"><div class="device-top" aria-hidden="true"></div><div class="device-window"><div class="reel-frame">'+demo+'</div></div><div class="device-foot">'+bar+'</div></div>';
+ const cap='<div class="stage device entry-machine"><div class="device-top" aria-hidden="true" style="--start:'+(i*100/entries.length)+'%;--stop:'+((i+1)*100/entries.length)+'%"></div><div class="device-window"><div class="reel-frame">'+demo+'</div></div><div class="device-foot">'+bar+'</div></div>';
  const metrics=e.numbers.map(([k,v])=>'<div><dt>'+escape(k)+'</dt><dd>'+escape(v)+'</dd></div>').join('');
  const card='<aside class="outcome"><h2>'+(prototype?'当前进展':'项目成果')+'</h2><p>'+escape(e.result)+'</p><dl>'+metrics+'</dl></aside>';
  const narrative='<section class="focus-story"><h2>'+escape(story.title)+'</h2>'+(story.intro?'<p>'+escape(story.intro)+'</p>':'')+story.parts.map(([h,...paragraphs])=>'<h3>'+escape(h)+'</h3>'+paragraphs.map(t=>'<p>'+escape(t)+'</p>').join('')).join('')+'</section>';
@@ -71,7 +62,7 @@
  const siblings=prototype&&entries.length===2
    ?'<a href="#pw-demos"><span>← 返回作品索引</span><strong>全部 Demo</strong></a>'+other(1).replace('下一件作品 →','另一项 Demo →')
    :other(-1)+other(1);
- detail.innerHTML='<article class="entry portfolio-case entry-'+e.id+'"><section class="spotlight"><div class="entry-top shell"><div class="entry-copy">'+back+wrapTitle+'<p class="entry-sub">'+escape(e.sub)+'</p><p class="entry-hook">'+statement+'</p>'+meta+'</div>'+cap+'</div></section>'+summary+study+(entries.length>1?'<nav aria-label="相邻作品" class="entry-siblings shell">'+siblings+'</nav>':'')+'</article>';
+ detail.innerHTML='<article class="entry portfolio-case entry-'+e.id+'"><section class="spotlight"><div class="entry-top shell"><div class="entry-copy" data-serial="'+num(i+1)+'">'+back+wrapTitle+'<p class="entry-sub">'+escape(e.sub)+'</p><p class="entry-hook">'+statement+'</p>'+meta+'</div>'+cap+'</div></section>'+summary+study+(entries.length>1?'<nav aria-label="相邻作品" class="entry-siblings shell">'+siblings+'</nav>':'')+'</article>';
  if(e.excerpt) {
    const area=detail.querySelector('.excerpt');
    const pickers=area.querySelectorAll('[data-path]');

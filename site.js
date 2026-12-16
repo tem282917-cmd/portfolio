@@ -11,30 +11,6 @@
   function renderEnglishName(name) {
     const label = el("em", "", name);
     label.lang = "en";
-    if (name !== "Evan") return label;
-    // The four letters of the original handheld wordmark, on a 23 × 7 grid.
-    const rows = [
-      "11111 00000 00000 00000",
-      "10000 00000 00000 00000",
-      "10000 10001 01110 11110",
-      "11110 10001 00001 10001",
-      "10000 10001 01111 10001",
-      "10000 01010 10001 10001",
-      "11111 00100 01111 10001"
-    ];
-    const mark = el("canvas");
-    mark.width = rows[0].length;
-    mark.height = rows.length;
-    mark.setAttribute("aria-hidden", "true");
-    const ink = mark.getContext("2d");
-    if (!ink) return label;
-    ink.fillStyle = "#536229";
-    rows.forEach((row, y) => {
-      Array.from(row).forEach((pixel, x) => {
-        if (pixel === "1") ink.fillRect(x, y, 1, 1);
-      });
-    });
-    label.replaceChildren(mark, el("span", "sr-only", name));
     return label;
   }
   function setDisplayTitle(node, title) {
@@ -96,6 +72,33 @@
   direction.hidden = !direction.textContent;
   bio.hidden = !bio.textContent;
   find(".cover-intro").hidden = direction.hidden && bio.hidden;
+  layoutDirection(direction);
+  function layoutDirection(heading) {
+    const line = heading?.textContent || '';
+    const parts = line.match(/^(.+?)(\s*·\s*)(.+)$/);
+    if (!parts) return;
+
+    const span = (className, text) => {
+      const element = document.createElement('span');
+      element.className = className;
+      element.textContent = text;
+      return element;
+    };
+    const focus = span('role-focus', '');
+    for (const part of parts[3].split(/(\s*\/\s*)/)) {
+      focus.append(part.includes('/') ? span('role-slash', part) : part);
+    }
+    const desktop = matchMedia('(min-width: 861px)');
+    function render() {
+      if (desktop.matches) {
+        heading.replaceChildren(span('role-name', parts[1]), span('role-divider', parts[2]), focus);
+      } else {
+        heading.textContent = line;
+      }
+    }
+    desktop.addEventListener('change', render);
+    render();
+  }
   const mail = str(site.email);
   const resume = externalUrl(site.resumeUrl) || mediaPath(site.resumeUrl);
   const contact = find("[data-contact]");
@@ -179,13 +182,28 @@
   const demoGroup = find("#pw-demos");
   const rows = new Map();
   const indexOrder = [];
-  function indexRow(p, i) {
+  // 首页优先使用已公开的实机图。作品资料更换原图后，旧的对应关系自动失效。
+  function homeImage(p, file, caption) {
+    const key = str(file).replace(/^media\//, "");
+    const alternate = p.entry?.homeImages?.[key];
+    if (!alternate) return {file:mediaPath(file), caption};
+    return {file:mediaPath("media/" + p.entry.folder + "/" + alternate[0]), caption:alternate[1]};
+  }
+  function serialNumber(demo, i, total, className) {
+    const node = el("span",className);
+    node.setAttribute("aria-hidden","true");
+    node.append(el("span","prefix",demo ? "D" : "P"),el("span","period","."),el("span","digits",num(i+1)));
+    node.style.setProperty("--sections",total);
+    node.style.setProperty("--position",i);
+    return node;
+  }
+  function indexRow(p, i, total) {
     const demo = isDemo(p);
     const link = el("a", demo ? "index-row demo-row" : "index-row");
     link.href = caseHref(p);
     link.setAttribute("aria-label", "查看" + p.title + (demo ? " Demo" : "案例"));
-    link.append(el("span", "row-num", num(i + 1)));
-    const path = mediaPath(p.cover);
+    link.append(serialNumber(demo,i,total,"row-num"));
+    const path = homeImage(p,p.cover,p.caption).file;
     if (path) {
       const thumb = el("div", "thumb");
       const img = el("img");
@@ -207,7 +225,6 @@
   function renderGroup(section, entries, list, label) {
     if (!entries.length) return;
     section.hidden = false;
-    if (entries.length === 4) list.classList.add("four-items");
     const shortcut = el("a");
     shortcut.href = "#" + section.id;
     shortcut.append(el("strong", "", String(entries.length)), label);
@@ -218,7 +235,7 @@
     }
     count.append(shortcut);
     entries.forEach((p, i) => {
-      const row = indexRow(p, i);
+      const row = indexRow(p, i, entries.length);
       row.addEventListener("click", event => {
         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
         history.replaceState({...history.state, pwIndexReturn: p.id}, "");
@@ -245,10 +262,10 @@
     const files = new Set();
     const entries = [];
     for (const shot of gameplayShots(project)) {
-      const file = mediaPath(shot?.file);
+      const {file,caption} = homeImage(project,shot?.file,shot?.caption);
       if (!file || files.has(file)) continue;
       files.add(file);
-      entries.push({project, file, caption: str(shot.caption) || project.title + "实机截图"});
+      entries.push({project, file, caption: str(caption) || project.title + "实机截图"});
     }
     return entries;
   });
@@ -294,7 +311,15 @@
       void poster.offsetWidth;
       poster.classList.add("is-turning");
     }
-    caption.textContent = frame.project.title;
+    const current = el("a");
+    current.href = caseHref(frame.project);
+    setDisplayTitle(current, frame.project.title);
+    caption.replaceChildren(current);
+    const period = str(frame.project.period).replace(/\s+-\s+/g,"—");
+    stage.querySelector(".frame-meta").replaceChildren(el("span","",frame.project.category),el("span","",period));
+    const ticks = stage.querySelector(".device-top");
+    ticks.style.setProperty("--start",100*slide/frames.length+"%");
+    ticks.style.setProperty("--finish",100*(slide+1)/frames.length+"%");
     poster.href = caseHref(frame.project);
     poster.setAttribute("aria-label", "查看项目：" + frame.project.title);
     choices.forEach((button, i) => {
@@ -333,7 +358,7 @@
       visible = entry.isIntersecting;
       schedule();
     });
-    observer.observe(stage);
+    observer.observe(poster);
   }
   let startTouch = null;
   poster.addEventListener("touchstart", event => {
@@ -397,11 +422,20 @@
     const article = el("article", "case-page shell");
     const lead = el("header", "case-lead");
     const intro = el("div", "case-intro");
+    const peers = indexOrder.filter(a => isDemo(a) === isDemo(p));
+    const index = peers.indexOf(p);
+    const folio = el("span","folio",num(index+1));
+    folio.setAttribute("aria-hidden","true");
+    intro.append(folio, serialNumber(isDemo(p),index,peers.length,"project-stamp"));
+    const plane = el("span","draft-plane");
+    plane.setAttribute("aria-hidden","true");
+    lead.append(plane);
     const independentText = typeof p.pageText === "string";
     if (!independentText && p.category) intro.append(el("p", "case-category", p.category));
 
     const title = el("h1", "case-title");
     setDisplayTitle(title, str(p.title));
+    if (Array.from(title.textContent).length > 4) article.classList.add("long-title");
     title.tabIndex = -1;
     title.dataset.detailTitle = "";
     intro.append(title);
@@ -418,8 +452,11 @@
     if (cover) {
       const fig = picture(cover, independentText ? "" : p.caption, p.caption || p.title);
       fig.classList.add("case-cover");
+      const corners = el("span","register corners");
+      corners.setAttribute("aria-hidden","true");
+      fig.append(corners);
       lead.append(fig);
-    }
+    } else lead.classList.add("type-only");
     article.append(back, lead);
 
     const spread = el("div", "case-spread");
@@ -455,15 +492,14 @@
 
     const resources = resourceLinks(p);
     if (resources.childElementCount) article.append(resources);
-    const peers = indexOrder.filter(a => isDemo(a) === isDemo(p));
     if (peers.length > 1) {
       const adjacent = el("nav", "case-adjacent");
       adjacent.setAttribute("aria-label", "相邻作品");
-      const index = peers.indexOf(p);
       for (const [step, label] of [[-1, "← 上一件作品"], [1, "下一件作品 →"]]) {
         const other = peers[(index + step + peers.length) % peers.length];
         const link = el("a", "case-adjacent-link");
         link.href = caseHref(other);
+        link.dataset.ref = (isDemo(other) ? "D." : "P.") + num(peers.indexOf(other)+1);
         link.append(el("span", "", label), el("strong", "", other.title));
         adjacent.append(link);
       }
