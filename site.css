@@ -804,3 +804,8 @@ figure figcaption { margin-top: .5rem; color: var(--accent); font-size: 15px; }
 .index-group > .four-items .index-row { grid-template-rows:auto 1fr auto; }
 .index-group > .four-items .index-row.no-thumb { grid-template-rows:auto 1fr; }
 .additional-shots { margin-top:var(--rowgap); }
+
+@media(min-width:621px){
+  .index-group > [data-demo-list]:has(> .demo-row:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.demo-row .thumb img{object-fit:cover}
