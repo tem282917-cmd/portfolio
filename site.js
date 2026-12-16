@@ -1,0 +1,619 @@
+(() => {
+  "use strict";
+  const find = selector => document.querySelector(selector);
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+  const str = value => typeof value === "string" ? value.trim() : "";
+  function renderEnglishName(name) {
+    const label = el("em", "", name);
+    label.lang = "en";
+    if (name !== "Evan") return label;
+    // The four letters of the original handheld wordmark, on a 23 × 7 grid.
+    const rows = [
+      "11111 00000 00000 00000",
+      "10000 00000 00000 00000",
+      "10000 10001 01110 11110",
+      "11110 10001 00001 10001",
+      "10000 10001 01111 10001",
+      "10000 01010 10001 10001",
+      "11111 00100 01111 10001"
+    ];
+    const mark = el("canvas");
+    mark.width = rows[0].length;
+    mark.height = rows.length;
+    mark.setAttribute("aria-hidden", "true");
+    const ink = mark.getContext("2d");
+    if (!ink) return label;
+    ink.fillStyle = "#536229";
+    rows.forEach((row, y) => {
+      Array.from(row).forEach((pixel, x) => {
+        if (pixel === "1") ink.fillRect(x, y, 1, 1);
+      });
+    });
+    label.replaceChildren(mark, el("span", "sr-only", name));
+    return label;
+  }
+  function setDisplayTitle(node, title) {
+    const parts = title.match(/^(.+?)([：:]\s*)([A-Za-z][^：:\n]*)$/u);
+    if (!parts) {
+      node.replaceChildren(el("span", "work-title-main", title));
+      return;
+    }
+    const english = el("em", "work-title-en", parts[3]);
+    english.lang = "en";
+    node.replaceChildren(el("span", "work-title-main", parts[1]), el("span", "sr-only", parts[2]), english);
+  }
+  function externalUrl(value) {
+    try {
+      const url = new URL(str(value));
+      return ["https:", "http:"].includes(url.protocol) ? url.href : "";
+    } catch { return ""; }
+  }
+  function mediaPath(value) {
+    const path = str(value);
+    if (!path || /^[/\\#?]|[\\:]|[\u0000-\u001f]/.test(path)) return "";
+    try {
+      const decoded = decodeURIComponent(path.split(/[?#]/)[0]);
+      return /(^|\/)\.\.(\/|$)|\\|^\//.test(decoded) ? "" : path;
+    } catch { return ""; }
+  }
+  const model = window.CAREER_SITE || {};
+  const site = model.site || {};
+  const seen = new Set();
+  const projects = (Array.isArray(model.projects) ? model.projects : []).filter(p => {
+    if (!p || !str(p.title) || !str(p.id) || seen.has(p.id)) return false;
+    seen.add(p.id);
+    return true;
+  });
+  const caseHref = p => "#pw-case-" + encodeURIComponent(p.id);
+  const home = find("[data-home]");
+  const detail = find("[data-detail]");
+  const siteNav = find("[data-site-nav]");
+  const menuToggle = find("[data-menu-toggle]");
+  const menuDialog = find("[data-menu-dialog]");
+  const stage = find(".stage");
+  const poster = find("[data-poster]");
+  const cover = find("[data-cover]");
+  const viewer = find("[data-viewer]");
+  const full = find("[data-full]");
+  const canvas = find(".canvas");
+  const name = str(site.name);
+  const byline = name || "游戏策划作品集";
+  const homeTitle = name ? name + "的游戏策划作品集" : byline;
+  const bilingualName = name.match(/^(.+?[\u3400-\u9fff]|[\u3400-\u9fff])\s+([A-Za-z][A-Za-z .'-]*)$/u);
+  const heroName = find("[data-hero-name]");
+  if (bilingualName) {
+    heroName.append(el("span", "", bilingualName[1]), renderEnglishName(bilingualName[2]));
+  } else heroName.textContent = byline;
+  const direction = find("[data-heading]");
+  const bio = find("[data-bio]");
+  direction.textContent = str(site.headline);
+  bio.textContent = str(site.about);
+  direction.hidden = !direction.textContent;
+  bio.hidden = !bio.textContent;
+  find(".cover-intro").hidden = direction.hidden && bio.hidden;
+  const mail = str(site.email);
+  const resume = externalUrl(site.resumeUrl) || mediaPath(site.resumeUrl);
+  const contact = find("[data-contact]");
+  const contactSection = find("#pw-contact");
+  if (/^[^\s@?&#<>]+@[^\s@?&#<>]+\.[^\s@?&#<>]+$/.test(mail)) {
+    const link = el("a", "contact-email", mail);
+    link.href = "mailto:" + mail;
+    contact.append(link);
+  }
+  if (resume) {
+    const link = el("a", "contact-resume", "查看公开简历");
+    const arrow = el("span", "", "↗");
+    arrow.setAttribute("aria-hidden", "true");
+    link.append(arrow);
+    link.href = resume;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    contact.append(link);
+  }
+  contactSection.hidden = contact.childElementCount === 0;
+  find("[data-contact-link]").hidden = contactSection.hidden;
+  viewer.querySelector("[data-close]").onclick = () => viewer.close();
+  for (const dialog of [viewer, menuDialog]) {
+    dialog.addEventListener("click", event => {
+      if (event.target !== dialog) return;
+      const rect = dialog.getBoundingClientRect();
+      if (event.clientY < rect.top || event.clientY >= rect.bottom || event.clientX < rect.left || event.clientX >= rect.right) dialog.close();
+    });
+  }
+  function setScale(real) {
+    viewer.classList.toggle("real", real);
+    find("[data-real]").setAttribute("aria-pressed", String(real));
+    find("[data-fit]").setAttribute("aria-pressed", String(!real));
+    canvas.scrollTo(0, 0);
+  }
+  function openImage(file, alt) {
+    find("#image-title").textContent = alt;
+    full.alt = alt;
+    find("[data-error]").hidden = true;
+    full.src = file;
+    viewer.showModal();
+    setScale(false);
+    viewer.querySelector("[data-close]").focus();
+  }
+  function picture(file, caption, alt) {
+    const fig = el("figure");
+    const button = el("button", "art-button");
+    button.type = "button";
+    button.setAttribute("aria-label", "放大" + alt);
+    const img = el("img");
+    img.alt = alt;
+    img.src = file;
+    img.addEventListener("error", () => button.replaceWith(el("p", "media-error", "图片暂时无法显示。")));
+    button.append(img);
+    button.onclick = () => openImage(file, alt);
+    fig.append(button);
+    if (caption) fig.append(el("figcaption", "", caption));
+    return fig;
+  }
+  find("[data-fit]").onclick = () => setScale(false);
+  find("[data-real]").onclick = () => setScale(true);
+  full.onerror = () => { find("[data-error]").hidden = false; };
+  let drag = null;
+  canvas.addEventListener("pointerdown", event => {
+    if (!viewer.classList.contains("real") || event.pointerType !== "mouse" || event.button !== 0) return;
+    const r = canvas.getBoundingClientRect();
+    if (event.clientX >= r.left + canvas.clientWidth || event.clientY >= r.top + canvas.clientHeight) return;
+    drag = {x: event.clientX, y: event.clientY, left: canvas.scrollLeft, top: canvas.scrollTop};
+    canvas.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+  canvas.addEventListener("pointermove", event => {
+    if (drag) canvas.scrollTo(drag.left + drag.x - event.clientX, drag.top + drag.y - event.clientY);
+  });
+  canvas.addEventListener("lostpointercapture", () => { drag = null; });
+
+  const num = n => String(n).padStart(2, "0");
+  const count = find("[data-count]");
+  const isDemo = p => p.kind === "demo";
+  const projectGroup = find("#pw-projects");
+  const demoGroup = find("#pw-demos");
+  const rows = new Map();
+  const indexOrder = [];
+  function indexRow(p, i) {
+    const demo = isDemo(p);
+    const link = el("a", demo ? "index-row demo-row" : "index-row");
+    link.href = caseHref(p);
+    link.setAttribute("aria-label", "查看" + p.title + (demo ? " Demo" : "案例"));
+    link.append(el("span", "row-num", num(i + 1)));
+    const path = mediaPath(p.cover);
+    if (path) {
+      const thumb = el("div", "thumb");
+      const img = el("img");
+      img.alt = "";
+      img.loading = "lazy";
+      img.src = path;
+      img.onerror = () => { thumb.remove(); link.classList.add("no-thumb"); };
+      thumb.append(img);
+      link.append(thumb);
+    } else link.classList.add("no-thumb");
+    const text = el("div", "row-text");
+    text.append(el("span", "row-title", p.title));
+    if (p.period) text.append(el("span", "row-period", p.period.replace(/\s+-\s+/g, "—")));
+    if (!demo && p.role) text.append(el("span", "row-role", p.role));
+    if (p.category) text.append(el("span", "mobile-kind", p.category));
+    link.append(text, el("span", "row-kind", p.category), el("span", "jump", "↗"));
+    return link;
+  }
+  function renderGroup(section, entries, list, label) {
+    if (!entries.length) return;
+    section.hidden = false;
+    const shortcut = el("a");
+    shortcut.href = "#" + section.id;
+    shortcut.append(el("strong", "", String(entries.length)), label);
+    if (count.childElementCount) {
+      const separator = el("span", "", "/");
+      separator.setAttribute("aria-hidden", "true");
+      count.append(separator);
+    }
+    count.append(shortcut);
+    entries.forEach((p, i) => {
+      const row = indexRow(p, i);
+      row.addEventListener("click", event => {
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+        history.replaceState({...history.state, pwIndexReturn: p.id}, "");
+      });
+      rows.set(p, row);
+      indexOrder.push(p);
+      list.append(row);
+    });
+  }
+  renderGroup(projectGroup, projects.filter(p => !isDemo(p)), find("[data-list]"), " 个项目");
+  renderGroup(demoGroup, projects.filter(isDemo), find("[data-demo-list]"), " 个 Demo");
+  find("[data-empty]").hidden = projects.length > 0;
+  count.hidden = projects.length === 0;
+
+  function gameplayShots(project) {
+    if (Array.isArray(project.screenshots)) return project.screenshots;
+    const media = [{file: project.cover, caption: project.caption}, ...(Array.isArray(project.gallery) ? project.gallery : [])];
+    return media.filter(item => {
+      const caption = str(item?.caption);
+      return /实机|试玩(?:原型)?画面|gameplay/i.test(caption) && !/示意|宣传|海报|概念|渲染|流程图/.test(caption);
+    });
+  }
+  const frames = projects.flatMap(project => {
+    const files = new Set();
+    const entries = [];
+    for (const shot of gameplayShots(project)) {
+      const file = mediaPath(shot?.file);
+      if (!file || files.has(file)) continue;
+      files.add(file);
+      entries.push({project, file, caption: str(shot.caption) || project.title + "实机截图"});
+    }
+    return entries;
+  });
+  const picks = find("[data-reel-picks]");
+  const caption = find("[data-reel-caption]");
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let slide = 0;
+  let timer;
+  let visible = true;
+  let overImage = false;
+  const choices = frames.map((frame, index) => {
+    const button = el("button", "reel-pick", num(index + 1));
+    button.type = "button";
+    button.setAttribute("aria-label", "第 " + (index + 1) + " 张，" + frame.project.title + "，" + frame.caption);
+    button.onclick = () => selectFrame(index);
+    picks.append(button);
+    return button;
+  });
+  stage.hidden = !frames.length;
+  find("[data-reel-controls]").hidden = frames.length < 2;
+
+  function schedule() {
+    clearTimeout(timer);
+    const keyboardFocus = stage.querySelector(":focus-visible");
+    caption.setAttribute("aria-live", motion.matches || keyboardFocus ? "polite" : "off");
+    if (motion.matches || keyboardFocus || frames.length < 2 || !visible || document.hidden || home.hidden || overImage) return;
+    timer = setTimeout(() => {
+      if (!viewer.open && !menuDialog.open) paintSlide(slide + 1, true);
+      schedule();
+    }, 3000);
+  }
+  function paintSlide(index, animate) {
+    if (!frames.length) return;
+    slide = (index + frames.length) % frames.length;
+    const frame = frames[slide];
+    const alt = frame.caption;
+    cover.alt = alt;
+    cover.hidden = false;
+    find("[data-reel-error]").hidden = true;
+    cover.src = frame.file;
+    if (animate && !motion.matches) {
+      poster.classList.remove("is-turning");
+      void poster.offsetWidth;
+      poster.classList.add("is-turning");
+    }
+    caption.textContent = frame.project.title;
+    poster.href = caseHref(frame.project);
+    poster.setAttribute("aria-label", "查看项目：" + frame.project.title);
+    choices.forEach((button, i) => {
+      if (i === slide) button.setAttribute("aria-current", "true");
+      else button.removeAttribute("aria-current");
+    });
+  }
+  function selectFrame(index) {
+    paintSlide(index, true);
+    schedule();
+  }
+  find("[data-reel-prev]").addEventListener("click", () => selectFrame(slide - 1));
+  find("[data-reel-next]").addEventListener("click", () => selectFrame(slide + 1));
+  cover.onerror = () => {
+    cover.hidden = true;
+    find("[data-reel-error]").hidden = false;
+  };
+  stage.addEventListener("keydown", event => {
+    if (frames.length < 2 || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    event.preventDefault();
+    selectFrame(slide + (event.key === "ArrowLeft" ? -1 : 1));
+    if (picks.contains(event.target)) choices[slide].focus();
+  });
+  stage.addEventListener("focusin", schedule);
+  stage.addEventListener("focusout", () => queueMicrotask(schedule));
+  poster.addEventListener("pointerenter", event => {
+    if (event.pointerType === "mouse") { overImage = true; schedule(); }
+  });
+  poster.addEventListener("pointerleave", event => {
+    if (event.pointerType === "mouse") { overImage = false; schedule(); }
+  });
+  document.addEventListener("visibilitychange", schedule);
+  motion.addEventListener("change", schedule);
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      schedule();
+    });
+    observer.observe(stage);
+  }
+  let startTouch = null;
+  poster.addEventListener("touchstart", event => {
+    clearTimeout(timer);
+    const touch = event.touches[0];
+    startTouch = event.touches.length === 1 ? {x: touch.clientX, y: touch.clientY} : null;
+  }, {passive: true});
+  poster.addEventListener("touchend", event => {
+    if (startTouch && frames.length > 1) {
+      const touch = event.changedTouches[0];
+      const dx = touch.clientX - startTouch.x;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > 1.5 * Math.abs(touch.clientY - startTouch.y)) {
+        if (event.cancelable) event.preventDefault();
+        paintSlide(slide + (dx < 0 ? 1 : -1), true);
+      }
+    }
+    startTouch = null;
+    schedule();
+  }, {passive: false});
+  poster.addEventListener("touchcancel", () => { startTouch = null; schedule(); });
+
+  function renderCase(p) {
+    const back = el("a", "case-back", "← 返回作品索引");
+    back.href = isDemo(p) ? "#pw-demos" : "#pw-works";
+    const article = el("article", "case-page shell");
+    const lead = el("header", "case-lead");
+    const intro = el("div", "case-intro");
+    const independentText = typeof p.pageText === "string";
+    if (!independentText && p.category) intro.append(el("p", "case-category", p.category));
+
+    const title = el("h1", "case-title");
+    setDisplayTitle(title, str(p.title));
+    title.tabIndex = -1;
+    title.dataset.detailTitle = "";
+    intro.append(title);
+    if (independentText) {
+      if (str(p.pageText)) intro.append(el("p", "case-summary case-authored", p.pageText));
+    } else if (p.summary) intro.append(el("p", "case-summary", p.summary));
+    const facts = el("dl", "case-facts");
+    for (const [label, value] of [["职责", p.role], ["时间", p.period]]) {
+      if (value) facts.append(el("dt", "", label), el("dd", "", value));
+    }
+    if (!independentText && facts.childElementCount) intro.append(facts);
+    lead.append(intro);
+    const cover = mediaPath(p.cover);
+    if (cover) {
+      const fig = picture(cover, independentText ? "" : p.caption, p.caption || p.title);
+      fig.classList.add("case-cover");
+      lead.append(fig);
+    }
+    article.append(back, lead);
+
+    const spread = el("div", "case-spread");
+    const notes = el("section", "case-notes");
+    const paragraphs = (p.work || "").split(/\r\n|[\r\n]/u).map(line => line.trim()).filter(Boolean);
+    if (paragraphs.length) {
+      notes.append(el("h2", "", "设计笔记"));
+      for (const line of paragraphs) {
+        const colon = line.indexOf("：");
+        if (colon > 0 && line.slice(colon + 1).trim()) {
+          const group = el("div", "case-note");
+          const label = line.slice(0, colon).trim();
+          group.append(el("h3", "", label), el("p", "", line.slice(colon + 1).trim()));
+          notes.append(group);
+        } else {
+          notes.append(el("p", "case-note", line));
+        }
+      }
+      spread.append(notes);
+    }
+    const evidence = el("section", "case-evidence");
+    const gallery = el("div", "case-gallery");
+    for (const item of p.gallery || []) {
+      const file = mediaPath(item.file);
+      if (file) gallery.append(picture(file, independentText ? "" : item.caption, item.caption || p.title));
+    }
+    if (gallery.childElementCount) {
+      if (!independentText) evidence.append(el("h2", "", "实机与过程"));
+      evidence.append(gallery);
+      spread.append(evidence);
+    }
+    if (spread.childElementCount) article.append(spread);
+
+    const resources = el("nav", "case-resources");
+    resources.setAttribute("aria-label", "项目资料");
+    const documentHref = externalUrl(p.document) || mediaPath(p.document);
+    for (const [label, url] of [[p.documentLabel || "项目文档", documentHref], ["作品链接", externalUrl(p.link)]]) {
+      if (!url) continue;
+      const link = el("a", "", label + " ↗");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      resources.append(link);
+    }
+    if (resources.childElementCount) article.append(resources);
+    if (projects.length > 1) {
+      const adjacent = el("nav", "case-adjacent");
+      adjacent.setAttribute("aria-label", "相邻作品");
+      const index = indexOrder.indexOf(p);
+      for (const [step, label] of [[-1, "← 上一件作品"], [1, "下一件作品 →"]]) {
+        const other = indexOrder[(index + step + indexOrder.length) % indexOrder.length];
+        const link = el("a", "case-adjacent-link");
+        link.href = caseHref(other);
+        link.append(el("span", "", label), el("strong", "", other.title));
+        adjacent.append(link);
+      }
+      article.append(adjacent);
+    }
+    detail.replaceChildren(article);
+  }
+
+
+  const historySection = find("#pw-history");
+  function renderExperience(experience) {
+    const timeline = find("[data-education]");
+    for (const school of experience.education || []) {
+      if (!str(school?.title)) continue;
+      const group = el("li", "education-stage");
+      if (str(school.period)) group.append(el("p", "education-period", school.period));
+      const heading = el("h3", "education-school", school.title);
+      if (str(school.degree)) heading.append(el("span", "education-degree", school.degree));
+      group.append(heading);
+      const entries = el("ul", "education-entries");
+      for (const entry of school.items || []) {
+        if (!str(entry?.title)) continue;
+        const item = el("li");
+        const label = el("h4");
+        const project = projects.find(p => p.id === entry.projectId);
+        if (project) {
+          const link = el("a", "", entry.title);
+          link.href = caseHref(project);
+          label.append(link);
+        } else label.textContent = entry.title;
+        const meta = [str(entry.kind), str(entry.period)].filter(Boolean).join(" · ");
+        item.append(label);
+        if (meta) item.append(el("p", "education-entry-meta", meta));
+        entries.append(item);
+      }
+      if (entries.childElementCount) group.append(entries);
+      timeline.append(group);
+    }
+    const strengths = find("[data-strengths]");
+    for (const value of experience.strengths || []) {
+      if (str(value)) strengths.append(el("li", "", value));
+    }
+    strengths.hidden = !strengths.childElementCount;
+    const skills = find("[data-skills]");
+    for (const skill of experience.skills || []) {
+      if (!str(skill?.label) || !str(skill.value)) continue;
+      const row = el("div");
+      row.append(el("dt", "", skill.label), el("dd", "", skill.value));
+      skills.append(row);
+    }
+    timeline.hidden = !timeline.childElementCount;
+    skills.hidden = !skills.childElementCount;
+    const card = skills.closest("aside");
+    card.hidden = strengths.hidden && skills.hidden;
+    historySection.hidden = timeline.hidden && card.hidden;
+    find("[data-history-link]").hidden = historySection.hidden;
+  }
+  renderExperience(model.experience || {});
+
+  const inlineNav = find("[data-inline-nav]");
+  const homeHeader = find(".home-header");
+  const menuSlot = find("[data-menu-slot]");
+  function restoreInlineNav() {
+    if (menuDialog.open || siteNav.parentElement === inlineNav) return;
+    inlineNav.append(siteNav);
+    homeHeader.style.minBlockSize = "";
+    menuToggle.setAttribute("aria-expanded", "false");
+  }
+  function closeMenu() {
+    if (menuDialog.open) menuDialog.close();
+    restoreInlineNav();
+  }
+  menuToggle.addEventListener("click", () => {
+    if (!homeHeader.hidden) homeHeader.style.minBlockSize = homeHeader.getBoundingClientRect().height + "px";
+    menuSlot.append(siteNav);
+    menuToggle.focus({preventScroll: true});
+    menuDialog.showModal();
+    menuToggle.setAttribute("aria-expanded", "true");
+  });
+  find("[data-menu-close]").addEventListener("click", closeMenu);
+  menuDialog.addEventListener("close", restoreInlineNav);
+  siteNav.addEventListener("click", event => {
+    const link = event.target.closest("a[href]");
+    if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    closeMenu();
+    if (link.hash === location.hash) route(true);
+    else location.hash = link.hash;
+  });
+
+  const navSections = Array.from(siteNav.querySelectorAll("a[href]"), link => ({link, section:find(link.hash)}));
+  let navFrame = 0;
+  function updateCurrentSection() {
+    navFrame = 0;
+    const inlineVisible = !homeHeader.hidden && homeHeader.getBoundingClientRect().bottom > 0;
+    if (inlineVisible && !menuToggle.hidden) {
+      closeMenu();
+      if (document.activeElement === menuToggle) siteNav.querySelector('a[href="#pw-works"]').focus({preventScroll: true});
+    }
+    menuToggle.hidden = inlineVisible;
+    const visible = navSections.filter(({section}) => !section.hidden);
+    let id = "pw-works";
+    if (detail.hidden) {
+      const atBottom = window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      const threshold = Math.min(window.innerHeight / 4, 160);
+      const current = atBottom ? visible.at(-1) : visible.filter(({section}) => section.getBoundingClientRect().top <= threshold).at(-1);
+      id = current?.section.id || "pw-intro";
+    }
+    for (const {link, section} of navSections) {
+      if (section.id === id) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+  }
+  function scheduleSectionUpdate() {
+    if (!navFrame) navFrame = requestAnimationFrame(updateCurrentSection);
+  }
+  window.addEventListener("scroll", scheduleSectionUpdate, {passive: true});
+  window.addEventListener("resize", scheduleSectionUpdate);
+  window.addEventListener("load", scheduleSectionUpdate);
+
+  function route(interactive) {
+    const hash = location.hash;
+    let id = "";
+    if (hash.startsWith("#pw-case-")) {
+      try { id = decodeURIComponent(hash.slice(9)); } catch { /* Fall back to the index. */ }
+    }
+    const p = projects.find(project => project.id === id);
+    if (viewer.open) viewer.close();
+    closeMenu();
+    const wasCase = !detail.hidden;
+    homeHeader.hidden = Boolean(p);
+    home.hidden = Boolean(p);
+    detail.hidden = !p;
+    schedule();
+    scheduleSectionUpdate();
+    if (p) {
+      if (frames[slide]?.project !== p) {
+        const index = frames.findIndex(frame => frame.project === p);
+        if (index >= 0) paintSlide(index, false);
+      }
+      renderCase(p);
+      document.title = p.title + " · " + homeTitle;
+      window.scrollTo(0, 0);
+      if (interactive) detail.querySelector("h1").focus({preventScroll: true});
+      return;
+    }
+    document.title = homeTitle;
+    const returnProject = wasCase && projects.find(project => project.id === history.state?.pwIndexReturn);
+    if (returnProject) {
+      const row = rows.get(returnProject);
+      row.focus({preventScroll: true});
+      row.scrollIntoView({block: "center"});
+      return;
+    }
+    if (hash === "#pw-history" && !historySection.hidden) {
+      if (interactive) find("#education-title").focus({preventScroll: true});
+      historySection.scrollIntoView();
+      return;
+    }
+    const group = hash === "#pw-demos" ? demoGroup : hash === "#pw-projects" ? projectGroup : null;
+    if (group && !group.hidden) {
+      if (interactive) group.querySelector("h3").focus({preventScroll: true});
+      group.scrollIntoView();
+      return;
+    }
+    const showIndex = group || ["#pw-works", "#pw-history"].includes(hash) || hash.startsWith("#pw-case-");
+    if (showIndex) {
+      if (interactive) find("#index-title").focus({preventScroll: true});
+      find("#pw-works").scrollIntoView();
+    } else if (hash === "#pw-contact" && !contactSection.hidden) {
+      if (interactive) find("#contact-title").focus({preventScroll: true});
+      contactSection.scrollIntoView();
+    } else if (interactive || hash === "#pw-intro") {
+      if (interactive) find("#intro-title").focus({preventScroll: true});
+      window.scrollTo(0, 0);
+    }
+  }
+  window.addEventListener("hashchange", () => route(true));
+  paintSlide(0, false);
+  route(false);
+})();
