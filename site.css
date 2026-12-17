@@ -1368,30 +1368,34 @@ html[data-edition=layered][data-style=industrial][data-tone=mono][data-variant] 
   }
 }
 
-/* 石墨橙 */
-html[data-palette=braun] {
-  --sheet:#FCFCF9;
-  --board:#EEEFEA;
-  --face:#1E2020;
-  --copy:#404441;
-  --note:#545853;
-  --p1:#292D2C;
-  --p2:#191D1E;
-  --rev:#F7F7F3;
-  --revnote:#C3C8C6;
-  --outline:#292E2C;
-  --accent-text:#B23B0C;
-  --mark:#E94B0A;
-  --lit:#FF7339;
+/* 02 白底电蓝 · IBM Carbon White。首页与作品页共用。 */
+html[data-palette=carbon] {
+  --sheet:#ffffff;
+  --board:#f4f4f4;
+  --face:#161616;
+  --copy:#393939;
+  --note:var(--copy);
+  --mark:#0f62fe;
+  --blue-70:#0043ce;
+  --p1:var(--mark);
+  --p2:var(--mark);
+  --rev:var(--sheet);
+  --revnote:var(--rev);
+  --outline:var(--face);
+  --accent-text:var(--mark);
+  --lit:var(--rev);
+  --action:var(--mark);
+  --on-action:var(--sheet);
+  --tick-track:color-mix(in srgb,var(--rev) 60%,var(--p1));
 }
-html[data-style=industrial][data-tone=mono][data-edition=layered][data-variant=scale][data-palette=braun][data-emphasis]{
+html[data-style=industrial][data-tone=mono][data-edition=layered][data-variant=scale][data-palette=carbon][data-emphasis]{
   --paper:var(--board);--text:var(--face);--key:var(--face);--muted:var(--note);--deep:var(--sheet);
   --accent:var(--accent-text);--signal:var(--mark);--ink:var(--rev);
   --panel:var(--paper);--metal:var(--p2);--line:color-mix(in srgb,var(--face) 24%,var(--sheet));
   --rule:color-mix(in srgb,var(--face) 30%,var(--sheet));
   --light-line:color-mix(in srgb,var(--face) 14%,var(--sheet));
   --grid-ink:color-mix(in srgb,var(--face) 6%,transparent);
-  --deep-grid:color-mix(in srgb,var(--rev) 6%,transparent);
+  --deep-grid:color-mix(in srgb,var(--rev) 7%,transparent);
   --rail-color:color-mix(in srgb,var(--face) 8%,var(--sheet));
   --active-text:var(--accent-text);
   background-color:var(--sheet);color:var(--face);
@@ -1414,7 +1418,7 @@ html[data-style=industrial][data-tone=mono][data-edition=layered][data-variant=s
     border-left-color:color-mix(in srgb,var(--face) 10%,transparent);
     border-right-color:color-mix(in srgb,var(--rev) 16%,transparent);
   }
-  .folio {color:color-mix(in srgb,var(--outline) 8%,transparent)}
+  .folio {color:color-mix(in srgb,#383838 9%,transparent)}
   .cover-lead:before,.case-intro:before {color:var(--note)}
   .hero-name>span,.direction,.case-title{color:var(--face)}
   .hero-name em {-webkit-text-stroke-color:var(--outline)}
@@ -1427,7 +1431,7 @@ html[data-style=industrial][data-tone=mono][data-edition=layered][data-variant=s
   .device-top:after{color:color-mix(in srgb,var(--rev) 42%,var(--face))}
   .register,.register::after {color:var(--rev)}
   .register::before {color:var(--face)}
-  .reel-frame,.case-cover .art-button {outline-color:color-mix(in srgb,var(--rev) 38%,transparent)}
+  .reel-frame,.case-cover .art-button {outline-color:color-mix(in srgb,var(--rev) 44%,transparent)}
   .device-foot,.reel-caption,.device-foot .reel-caption a,.reel-step {color:var(--rev)}
   .reel-pick{color:var(--revnote)}
   .reel-pick[aria-current=true],.reel-pick:not([aria-current=true]):hover,.reel-step:hover,.device-foot .reel-caption a:hover {color:var(--rev)}
@@ -1441,7 +1445,7 @@ html[data-style=industrial][data-tone=mono][data-edition=layered][data-variant=s
   .index-heading:after,.education>h2:after {color:var(--mark)}
   .index-groups-nav,.row-period,.row-role {color:var(--note)}
   .index-groups-nav strong {color:var(--accent-text)}
-  .index-group h3:after{background-image:repeating-linear-gradient(-57deg,var(--note) 0 1px,transparent 1px 5px)}
+  .index-group h3:after{background:repeating-linear-gradient(90deg,var(--note) 0 3px,transparent 3px 8px);opacity:.4}
   .row-kind,.education-skills dd{color:var(--copy)}
   .row-role:before,.education-layout,.education-timeline,.education .education-skills,.case-adjacent {border-color:var(--line)}
   .index-row .row-num,.project-stamp,.index-row .jump,.index-row:is(:hover,:focus-visible) .row-title,.case-adjacent-link:before{color:var(--accent-text)}
@@ -1453,6 +1457,7 @@ html[data-style=industrial][data-tone=mono][data-edition=layered][data-variant=s
   .education .education-skills {background-color:var(--paper)}
   .education-period,.education-entries a,.education-skills dt {color:var(--accent-text)}
   .education-skills h3,.education-entries h4,.education-school,.education-skills strong {color:var(--face)}
+  .contact-section,.contact-section::before{--grid-ink:var(--deep-grid)}
   .contact-section{--text:var(--rev);--accent:var(--lit);color:var(--rev);background-color:var(--p2)}
   .contact-heading .chapter {-webkit-text-stroke-color:var(--lit)}
   .contact-heading .chapter:after {background-color:var(--revnote)}
@@ -1472,38 +1477,42 @@ html[data-style=industrial][data-tone=mono][data-edition=layered][data-variant=s
   }
 }
 
-html[data-style=industrial][data-tone=mono][data-edition=layered][data-variant=scale][data-palette=braun][data-emphasis=on] {
-  --orange:#ff651c;
-  --dark-ink:#16191a;
+html[data-style=industrial][data-tone=mono][data-edition=layered][data-variant=scale][data-palette=carbon][data-emphasis=on] {
+  .contact-section .contact-links .contact-resume,.reel-pick[aria-current=true] {
+    --action:var(--sheet);
+    --on-action:var(--blue-70);
+  }
+  .reel-pick:not([aria-current=true]):hover {text-decoration:underline}
+  .index-row .thumb {background:var(--board)}
   .home-header .navico {color:currentColor}
   .home-header .primary-nav a:not(.nav-home)[aria-current=location] .navico {color:var(--mark)}
-  .home-header .primary-nav a:not(.nav-home)[aria-current=location]::after {background-color:var(--orange);transform:scaleX(1)}
+  .home-header .primary-nav a:not(.nav-home)[aria-current=location]::after {background-color:var(--action);transform:scaleX(1)}
   :is([data-home] .lead-actions .index-cta,.contact-section .contact-links .contact-resume) {
-    color:var(--dark-ink);
-    background-color:var(--orange);
+    color:var(--on-action);
+    background-color:var(--action);
     padding-inline:1em;
-    &:is(:hover,:focus-visible) {color:var(--dark-ink);background-color:#ff803d}
-    span {color:var(--dark-ink)}
-    &::before {color:var(--dark-ink)}
-    &::after {background-color:var(--dark-ink)}
+    &:is(:hover,:focus-visible) {color:var(--on-action);background-color:color-mix(in srgb,var(--action) 92%,var(--on-action))}
+    span {color:var(--on-action)}
+    &::before {color:var(--on-action)}
+    &::after {background-color:var(--on-action)}
   }
   .reel-pick[aria-current=true] {
-    color:var(--dark-ink);background-color:var(--orange);
-    &::after {background-color:var(--dark-ink)}
+    color:var(--on-action);background-color:var(--action);
+    &::after {background-color:var(--on-action)}
   }
   .device-top::after {
     -webkit-mask:var(--ticks);
     mask:var(--ticks);
-    background:linear-gradient(to right, transparent var(--start),var(--orange) var(--start) var(--finish),transparent var(--finish)),#8d9190;
+    background:linear-gradient(to right, transparent var(--start),var(--rev) var(--start) var(--finish),transparent var(--finish)),var(--tick-track);
     color:black;
   }
   .index-row .row-num,.index-row .jump,.project-stamp,.index-groups-nav strong {color:var(--face)}
   .index-row:is(:hover,:focus-visible) :is(.row-num,.jump), .case-adjacent-link:hover:before {color:var(--accent-text)}
   .index-row:is(:hover,:focus-visible) .row-title {color:var(--face)}
-  .index-row:is(:hover,:focus-visible)::after {background-color:var(--orange)}
-  .case-resources a,.case-resources a:hover {color:var(--dark-ink)}
-  .case-resources a:before {background-color:var(--orange)}
-  .case-resources a:hover:before {background-color:#ff803d}
+  .index-row:is(:hover,:focus-visible)::after {background-color:var(--action)}
+  .case-resources a,.case-resources a:hover {color:var(--on-action)}
+  .case-resources a:before {background-color:var(--action)}
+  .case-resources a:hover:before {background-color:color-mix(in srgb,var(--action) 92%,var(--on-action))}
   .education-period,.education-skills dt {color:var(--face)}
   .education-entries a {color:var(--face)}
   .education-entries a::before,.education-entries a:is(:hover,:focus-visible) {color:var(--accent-text)}
@@ -1512,18 +1521,18 @@ html[data-style=industrial][data-tone=mono][data-edition=layered][data-variant=s
 }
 
 /* 作品索引与公开简历的刻度按钮。 */
-html[data-style=industrial][data-tone=mono][data-edition=layered][data-variant=scale][data-palette=braun][data-emphasis=on][data-refine=on] {
+html[data-style=industrial][data-tone=mono][data-edition=layered][data-variant=scale][data-palette=carbon][data-emphasis=on][data-refine=on] {
   :is([data-home] .lead-actions .index-cta, .contact-section .contact-links .contact-resume) {
     --band: clamp(38px,2.64vw,42px);
     --margin-y: calc((var(--depth) - var(--band)) * .5);
-    --button-fill: var(--orange);
+    --button-fill: var(--action);
     --glyph: clamp(17px,1.33vw,20px);
-    color:var(--dark-ink);
+    color:var(--on-action);
     font-weight:690;
     padding:0 .92em 5px;
     background:linear-gradient(var(--button-fill) 0 0) center / 100% var(--band) no-repeat;
     &:is(:hover,:focus-visible) {
-      --button-fill:#ff803d;
+      --button-fill:color-mix(in srgb,var(--action) 92%,var(--on-action));
       background-color:transparent;
     }
     &::before {
@@ -1536,17 +1545,17 @@ html[data-style=industrial][data-tone=mono][data-edition=layered][data-variant=s
     }
     &::after {bottom:var(--margin-y);height:6px;width:14px}
     &:is(:hover,:focus-visible)::after {left:calc(100% - 14px)}
-    span {color:var(--dark-ink)}
+    span {color:var(--on-action)}
   }
   .reel-pick[aria-current=true] {
-    background:linear-gradient(var(--orange) 0 0) center/ min(86%,2.24em) 1.62em no-repeat;
-    &::after {background-color:transparent}
+    background:linear-gradient(var(--action) 0 0) center/ min(86%,2.24em) 1.62em no-repeat;
+    &::after {background-color:var(--on-action)}
   }
 }
 
 /* 作品索引沿用大图项目和横排 Demo，网格随项目总数调整。 */
 @media (min-width:861px) {
-  html[data-style=industrial][data-tone=mono][data-edition=layered][data-variant=scale][data-palette=braun][data-emphasis=on][data-refine=on] #pw-works {
+  html[data-style=industrial][data-tone=mono][data-edition=layered][data-variant=scale][data-palette=carbon][data-emphasis=on][data-refine=on] #pw-works {
     --work-gap:clamp(22px,2.6vw,44px);
     .index-group > [data-list] {
       --cols:2;
@@ -1565,7 +1574,7 @@ html[data-style=industrial][data-tone=mono][data-edition=layered][data-variant=s
       &:has(> :last-child:nth-child(3n+1)) > :is(:nth-last-child(4),:nth-last-child(2)),
       &:has(> :last-child:nth-child(3n+2)) > :nth-last-child(2) {grid-column:2 / span 2}
     }
-    .index-row .thumb {width:100%;background:#eeefeb}
+    .index-row .thumb {width:100%;background:var(--board)}
     .index-row .thumb img {object-fit:contain;aspect-ratio:16/9}
     .index-group > [data-demo-list] {grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--work-gap)}
     .index-row.demo-row {
@@ -1587,7 +1596,7 @@ html[data-style=industrial][data-tone=mono][data-edition=layered][data-variant=s
     .index-row .row-kind {font-size:clamp(14px,1.07vw,17px);letter-spacing:0}
     .index-row .row-text {min-width:0}
     .index-row .jump {width:25px;height:26px;display:grid;place-items:center;padding:0}
-    .index-group h3::after {height:3px;background:repeating-linear-gradient(90deg,#acb2ae 0 3px,transparent 3px 8px);opacity:.76}
+    .index-group h3::after {height:3px;background:repeating-linear-gradient(90deg,var(--note) 0 3px,transparent 3px 8px);opacity:.4}
     @media(max-width:1100px){
       .index-row.demo-row {column-gap:12px;grid-template-columns:39% minmax(0,1fr) auto}
       .index-row .row-text {gap:5px 7px}
@@ -1600,7 +1609,7 @@ html[data-style=industrial][data-tone=mono][data-edition=layered][data-variant=s
   }
 }
 
-/* 两行姓名分别靠左、靠右，短橙线与中文名左边缘对齐。 */
+/* 两行姓名分别靠左、靠右，短蓝线与中文名左边缘对齐。 */
 @media (min-width: 861px) {
   html[data-style=industrial][data-variant=scale] [data-home] .cover-lead {
     container-type: inline-size;
@@ -1628,11 +1637,11 @@ html[data-style=industrial][data-tone=mono][data-edition=layered][data-variant=s
       left: calc(100% - 100.43cqw);
       height: 3.15cqw;
       width: 16.5cqw;
-      background: var(--orange);
+      background: var(--action);
     }
     .folio {
       right: -.04em;
-      color: color-mix(in srgb, var(--face) 9%, transparent);
+      color: color-mix(in srgb, #383838 9%, transparent);
       font-variant-numeric: tabular-nums;
     }
     .direction:has(.role-focus) {
@@ -1657,11 +1666,8 @@ html[data-style=industrial][data-tone=mono][data-edition=layered][data-variant=s
 
 /* 姓名下方的留白与标题栏的分栏比例一致。 */
 .action-space {aspect-ratio:392/156}
-#pw-history .education-skills dt {color:#F45D00}
-#pw-history .education-strengths li::before {color:var(--orange)}
-@media (min-width:980px) {
-  #pw-history .education-strengths li::before {background-color:var(--orange)}
-}
+#pw-history .education-skills dt {color:var(--mark)}
+#pw-history .education-strengths li::before {color:var(--mark);background-color:var(--mark)}
 /* 教学原型是 Unity 游戏窗口截图。首页只显示游戏视口，详情保留原图。 */
 [data-home] :is(.thumb,.reel-frame) img[src$="/design-wgx-tutorial-p06.png"] {
   object-fit:cover;
